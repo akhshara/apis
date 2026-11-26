@@ -1,0 +1,68 @@
+meta {
+  name: Google sign in
+  type: http
+  seq: 13
+}
+
+post {
+  url: {{url}}/api/auth/social/google/
+  body: json
+  auth: none
+}
+
+body:json {
+  {
+    "id_token": "{{google_token}}"
+  }
+}
+
+script:post-response {
+  if (res.status === 200) {
+    bru.setEnvVar("token", res.body.access);
+    bru.setEnvVar("refresh_token", res.body.refresh);
+  }
+}
+
+settings {
+  encodeUrl: true
+  timeout: 0
+}
+
+docs {
+  Public. Signs in with Google and creates the account the first time. Same response as
+  **Login**, and saves `token` and `refresh_token` the same way.
+
+  Send exactly one credential from Google Identity Services:
+  - `id_token`: the "Sign in with Google" button's `credential`
+  - `access_token`: from the token flow (`initTokenClient`) or a mobile SDK
+  - `code`: from the popup code flow (`initCodeClient`). Optional `redirect_uri`, default
+    `"postmessage"`. Needs `GOOGLE_CLIENT_SECRET` on the backend.
+
+  Scopes: `openid email profile`. The credential must be issued for `GOOGLE_CLIENT_ID`.
+  ID tokens are verified locally against Google's signing keys (cached); access tokens
+  and codes need a call to Google.
+
+  Matching:
+  - A Google account linked before signs in to its user, even if its email changed.
+  - Otherwise the user with the same (Google-verified) email is linked. If that user never
+    verified their email, they are marked verified and their password and sessions are
+    removed: whoever registered never proved they own the address.
+  - Otherwise a new account is created, only for a university email (like **Register**).
+    It has no password (`has_password: false`) until one is set with **Request password reset**.
+
+  Responses:
+  - `200`: `{"access": "...", "refresh": "...", "user": {...}}`
+  - `400`: `{"non_field_errors": ["Send exactly one of `code`, `id_token` or `access_token`."]}`
+  - `400`: `{"detail": "Google rejected the credential."}` (invalid, forged or revoked)
+  - `400`: `{"detail": "Your Google sign-in expired. Please try again."}`
+  - `400`: `{"detail": "This Google credential was not issued for AKSARA."}`
+  - `400`: `{"detail": "Allow AKSARA to see your email address on Google."}`
+  - `400`: `{"detail": "Your Google email address is not verified."}`
+  - `400`: `{"detail": "Registration is limited to university members. ..."}`
+  - `400`: `{"detail": "This account is linked to a different Google account."}`
+  - `403`: `{"detail": "This account has been disabled."}`
+  - `503`: `{"detail": "Google sign-in is unavailable. Please try again."}` (Google is
+    unreachable, or `GOOGLE_CLIENT_ID` / `GOOGLE_CLIENT_SECRET` is not set)
+
+  Limit: 10 requests a minute per IP.
+}

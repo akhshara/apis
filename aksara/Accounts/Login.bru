@@ -34,7 +34,7 @@ docs {
   as `token` and `refresh_token`.
 
   Responses:
-  - `200`: `{"access": "...", "refresh": "...", "user": {...}}`. User: `id, email, full_name, student_id, department, phone, avatar, is_email_verified, date_joined`
+  - `200`: `{"access": "...", "refresh": "...", "user": {...}}`. User: `id, email, full_name, student_id, department, phone, avatar, is_email_verified, is_superuser, date_joined, has_password, providers` (see **Me**)
   - `401`: `{"detail": "Please verify your email address before logging in.", "code": "email_not_verified"}`
   - `401`: `{"detail": "No active account found with the given credentials"}`
 

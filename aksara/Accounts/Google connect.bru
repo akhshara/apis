@@ -1,0 +1,42 @@
+meta {
+  name: Google connect
+  type: http
+  seq: 14
+}
+
+post {
+  url: {{url}}/api/auth/social/google/connect/
+  body: json
+  auth: inherit
+}
+
+body:json {
+  {
+    "id_token": "{{google_token}}"
+  }
+}
+
+script:post-response {
+  if (res.status === 201) {
+    bru.setEnvVar("socialAccountId", res.body.id);
+  }
+}
+
+settings {
+  encodeUrl: true
+  timeout: 0
+}
+
+docs {
+  Links a Google account to the signed-in user, who can then use **Google sign in**. The
+  Google email does not need to match. Takes the same credentials as **Google sign in**
+  (`id_token`, `access_token` or `code`). Saves the new provider's id as `socialAccountId`.
+
+  Responses:
+  - `201`: `{"id": 1, "provider": "google", "email": "..."}`
+  - `400`: `{"detail": "This Google account is already connected."}`
+  - `400`: `{"detail": "This Google account is connected to another AKSARA account."}`
+  - `400`: `{"detail": "Disconnect your current Google account first."}`
+  - `400`: the credential errors of **Google sign in**
+  - `401`: sign in required (run **Accounts / Login**)
+}

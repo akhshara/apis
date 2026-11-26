@@ -1,0 +1,27 @@
+meta {
+  name: Social disconnect
+  type: http
+  seq: 15
+}
+
+delete {
+  url: {{url}}/api/auth/social/disconnect/{{socialAccountId}}/
+  body: none
+  auth: inherit
+}
+
+settings {
+  encodeUrl: true
+  timeout: 0
+}
+
+docs {
+  Unlinks one of the signed-in user's `providers` (ids are in **Me**).
+
+  Responses:
+  - `204`: disconnected
+  - `400`: `{"detail": "Set a password before disconnecting: use “Forgot password” to create one."}`
+    (the account has no password and this is its only provider)
+  - `401`: sign in required (run **Accounts / Login**)
+  - `404`: not one of your providers
+}
